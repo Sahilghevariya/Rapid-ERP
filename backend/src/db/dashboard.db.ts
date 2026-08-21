@@ -38,31 +38,38 @@ export const getDashboardSummaryInDb = async (params: DashboardSummaryQueryParam
   const canSeeInventory = ['admin', 'warehouse'].includes(roleLower);
   const canSeeAuditLog = roleLower === 'admin';
 
-  // Fetch underlying metrics concurrently
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  // Fetch all underlying metrics concurrently in a single Promise.all to avoid query serialization.
   const [
     inventorySummary,
     customerMetrics,
     challanMetrics,
+    movementsRes,
+    auditRes,
   ] = await Promise.all([
-    canSeeInventory || roleLower === 'admin' ? getInventorySummary() : null,
-    canSeeCustomers || roleLower === 'admin' ? getCustomerMetricsInDb() : null,
-    canSeeRevenue || roleLower === 'admin' ? getChallanMetricsInDb(startDate.toISOString(), endDate.toISOString()) : getChallanMetricsInDb(),
+    canSeeInventory || roleLower === 'admin' ? getInventorySummary() : Promise.resolve(null),
+    canSeeCustomers || roleLower === 'admin' ? getCustomerMetricsInDb() : Promise.resolve(null),
+    canSeeRevenue || roleLower === 'admin' ? getChallanMetricsInDb(startDate.toISOString(), endDate.toISOString()) : Promise.resolve(null),
+    canSeeInventory ? findGlobalStockMovements({ date_from: startOfToday.toISOString(), limit: 10 }) : Promise.resolve(null),
+    canSeeAuditLog ? findAuditLogs({ page: 1, limit: 10 }) : Promise.resolve(null),
   ]);
 
   // Executive Brief Quick Stats (Role-Tailored)
   const executiveBrief: Record<string, any> = {};
 
-  if (canSeeRevenue) {
-    executiveBrief.revenueToday = challanMetrics.revenue.revenueToday;
-    executiveBrief.pendingDraftChallans = challanMetrics.pendingDraftChallans;
+  if (canSeeRevenue && challanMetrics) {
+    executiveBrief.revenueToday = challanMetrics.revenue?.revenueToday || 0;
+    executiveBrief.pendingDraftChallans = challanMetrics.pendingDraftChallans || 0;
   }
 
   if (canSeeCustomers && customerMetrics) {
-    executiveBrief.followUpsDueToday = customerMetrics.followUpsDueToday;
+    executiveBrief.followUpsDueToday = customerMetrics.followUpsDueToday || 0;
   }
 
   if (canSeeInventory && inventorySummary) {
-    executiveBrief.lowStockAlerts = inventorySummary.lowStockCount;
+    executiveBrief.lowStockAlerts = inventorySummary.lowStockCount || 0;
   }
 
   // Construct Role-Aware Result
@@ -73,7 +80,7 @@ export const getDashboardSummaryInDb = async (params: DashboardSummaryQueryParam
   };
 
   // Section 1: Revenue (Admin, Sales, Accounts)
-  if (canSeeRevenue) {
+  if (canSeeRevenue && challanMetrics) {
     responsePayload.revenue = challanMetrics.revenue;
   }
 
@@ -95,16 +102,8 @@ export const getDashboardSummaryInDb = async (params: DashboardSummaryQueryParam
   }
 
   // Section 4: Today Stock Activity (Admin, Warehouse)
-  if (canSeeInventory) {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-
-    const movementsRes = await findGlobalStockMovements({
-      date_from: startOfToday.toISOString(),
-      limit: 10,
-    });
-
-    responsePayload.todayStockActivity = movementsRes.data.map((m) => ({
+  if (canSeeInventory && movementsRes) {
+    responsePayload.todayStockActivity = movementsRes.data.map((m: any) => ({
       id: m.id,
       product: m.product_name,
       sku: m.product_sku,
@@ -116,9 +115,8 @@ export const getDashboardSummaryInDb = async (params: DashboardSummaryQueryParam
   }
 
   // Section 5: Recent System Activity (Admin Only)
-  if (canSeeAuditLog) {
-    const auditRes = await findAuditLogs({ page: 1, limit: 10 });
-    responsePayload.recentActivity = auditRes.data.map((a) => ({
+  if (canSeeAuditLog && auditRes) {
+    responsePayload.recentActivity = auditRes.data.map((a: any) => ({
       id: a.id,
       category: a.category,
       actorName: a.performed_by,
