@@ -10,7 +10,7 @@ const getApiBaseUrl = () => {
   }
 
   // Deployed production API fallback
-  return 'https://sahil-erp-backend.onrender.com/api';
+  return 'https://rapid-erp.onrender.com/api';
 };
 
 export const API_BASE_URL = getApiBaseUrl();
