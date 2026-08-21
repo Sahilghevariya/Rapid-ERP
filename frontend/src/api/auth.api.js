@@ -1,4 +1,3 @@
-import { clearAuthStore } from '../store/authStore';
 import { request, setAuthTokens, clearAuthTokens } from './config';
 
 // Auth API Methods
@@ -20,7 +19,6 @@ export const logout = async () => {
     });
   } finally {
     clearAuthTokens();
-    clearAuthStore();
   }
 };
 

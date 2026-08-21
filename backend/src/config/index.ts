@@ -34,6 +34,6 @@ export const config: Config = {
   jwtRefreshSecret,
   accessTokenExpiry: '15m',
   refreshTokenExpiryDays: 7,
-  cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : (isProd || true),
-  cookieSameSite: (process.env.COOKIE_SAME_SITE as 'strict' | 'lax' | 'none') || 'none',
+  cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd,
+  cookieSameSite: (process.env.COOKIE_SAME_SITE as 'strict' | 'lax' | 'none') || (isProd ? 'none' : 'lax'),
 };

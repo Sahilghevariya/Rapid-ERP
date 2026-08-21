@@ -1,4 +1,8 @@
-import { clearAuthStore } from '../store/authStore';
+let unauthorizedCallback = null;
+
+export const onUnauthorized = (cb) => {
+  unauthorizedCallback = cb;
+};
 
 const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
@@ -56,7 +60,7 @@ const executeRefreshToken = async () => {
   const currentRefreshToken = getRefreshToken();
   if (!currentRefreshToken) {
     clearAuthTokens();
-    clearAuthStore();
+    if (unauthorizedCallback) unauthorizedCallback();
     return null;
   }
 
@@ -77,11 +81,11 @@ const executeRefreshToken = async () => {
     }
 
     clearAuthTokens();
-    clearAuthStore();
+    if (unauthorizedCallback) unauthorizedCallback();
     return null;
   } catch (err) {
     clearAuthTokens();
-    clearAuthStore();
+    if (unauthorizedCallback) unauthorizedCallback();
     return null;
   } finally {
     refreshPromise = null;
@@ -135,7 +139,7 @@ export const request = async (endpoint, options = {}) => {
   if (!response.ok) {
     if (response.status === 401 && endpoint !== '/auth/login' && endpoint !== '/auth/accept-invite') {
       clearAuthTokens();
-      clearAuthStore();
+      if (unauthorizedCallback) unauthorizedCallback();
     }
     const error = new Error(data.message || 'An API error occurred');
     error.status = response.status;
