@@ -115,43 +115,72 @@ export const initDb = async (): Promise<void> => {
 };
 
 const seedDefaultUsers = async (): Promise<void> => {
-  const adminEmail = 'admin@example.com';
-  const existingAdmin = await findUserByEmail(adminEmail);
-  if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash('Admin@123', 10);
-    const adminUser: User = {
-      id: crypto.randomUUID(),
-      name: 'System Admin',
-      email: adminEmail,
-      password_hash: passwordHash,
-      role: 'admin',
-      status: 'active',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    await insertUser(adminUser);
-    console.log('[DB Seed] Created default admin account: admin@example.com / Admin@123');
+  // Determine final emails and passwords
+  const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@example.com').toLowerCase().trim();
+  const adminPass = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@123';
 
-    const defaultRoles: Array<{ email: string; name: string; role: UserRole; pass: string }> = [
-      { email: 'sales@example.com', name: 'Sales Representative', role: 'sales', pass: 'Sales@123' },
-      { email: 'warehouse@example.com', name: 'Warehouse Manager', role: 'warehouse', pass: 'Warehouse@123' },
-      { email: 'accounts@example.com', name: 'Accounts Officer', role: 'accounts', pass: 'Accounts@123' },
-    ];
+  const salesEmail = (process.env.DEFAULT_SALES_EMAIL || 'sales@example.com').toLowerCase().trim();
+  const salesPass = process.env.DEFAULT_SALES_PASSWORD || 'Sales@123';
 
-    for (const item of defaultRoles) {
-      const pHash = await bcrypt.hash(item.pass, 10);
-      await insertUser({
+  const warehouseEmail = (process.env.DEFAULT_WAREHOUSE_EMAIL || 'warehouse@example.com').toLowerCase().trim();
+  const warehousePass = process.env.DEFAULT_WAREHOUSE_PASSWORD || 'Warehouse@123';
+
+  const accountsEmail = (process.env.DEFAULT_ACCOUNTS_EMAIL || 'accounts@example.com').toLowerCase().trim();
+  const accountsPass = process.env.DEFAULT_ACCOUNTS_PASSWORD || 'Accounts@123';
+
+  const defaultUsers = [
+    { email: adminEmail, name: 'System Admin', role: 'admin' as UserRole, pass: adminPass },
+    { email: salesEmail, name: 'Sales Representative', role: 'sales' as UserRole, pass: salesPass },
+    { email: warehouseEmail, name: 'Warehouse Manager', role: 'warehouse' as UserRole, pass: warehousePass },
+    { email: accountsEmail, name: 'Accounts Officer', role: 'accounts' as UserRole, pass: accountsPass },
+  ];
+
+  if (isPgConnectedFlag && pool) {
+    try {
+      for (const defaultUser of defaultUsers) {
+        const existingRes = await pool.query<User>('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [defaultUser.email]);
+        const passwordHash = await bcrypt.hash(defaultUser.pass, 10);
+
+        if (existingRes.rows.length === 0) {
+          const newId = crypto.randomUUID();
+          await pool.query(
+            `INSERT INTO users (id, name, email, password_hash, role, status, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+            [newId, defaultUser.name, defaultUser.email, passwordHash, defaultUser.role, 'active']
+          );
+          console.log(`[DB Seed] Created default ${defaultUser.role} account: ${defaultUser.email}`);
+        } else {
+          const user = existingRes.rows[0];
+          await pool.query(
+            `UPDATE users
+             SET role = $1, status = $2, password_hash = $3, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $4`,
+            [defaultUser.role, 'active', passwordHash, user.id]
+          );
+        }
+      }
+    } catch (err: any) {
+      console.error('[DB Seed] Error during default seeding:', err.message);
+    }
+  } else {
+    // Memory DB fallback seeding
+    memoryDb.users = [];
+    memoryDb.sessions = [];
+    memoryDb.invites = [];
+    for (const defaultUser of defaultUsers) {
+      const passwordHash = await bcrypt.hash(defaultUser.pass, 10);
+      memoryDb.users.push({
         id: crypto.randomUUID(),
-        name: item.name,
-        email: item.email,
-        password_hash: pHash,
-        role: item.role,
+        name: defaultUser.name,
+        email: defaultUser.email,
+        password_hash: passwordHash,
+        role: defaultUser.role,
         status: 'active',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       });
     }
-    console.log('[DB Seed] Created default demo role accounts (Sales, Warehouse, Accounts)');
+    console.log('[DB Seed] Seeded default 4 users to in-memory fallback database.');
   }
 };
 
