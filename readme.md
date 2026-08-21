@@ -8,11 +8,11 @@ An enterprise-grade internal Web Platform engineered for wholesale and distribut
 
 Anyone can test out the live production deployment of the ERP & CRM system using the credentials below:
 
-- 🚀 **Live Frontend Application**: [https://sahil-erp-frontend.vercel.app](https://sahil-erp-frontend.vercel.app)
-- ⚡ **Live Backend REST API**: [https://rapid-erp.onrender.com/api](https://rapid-erp.onrender.com/api)
+- 🚀 **Live Frontend Application**: [https://rapiderp-orpin.vercel.app/](https://rapiderp-orpin.vercel.app/)
+- ⚡ **Live Backend REST API**: [https://rapid-erp-1.onrender.com](https://rapid-erp-1.onrender.com)
 
 ### Quick Test Credentials
-Log in at [https://sahil-erp-frontend.vercel.app](https://sahil-erp-frontend.vercel.app) with any of the following accounts:
+Log in at [https://rapiderp-orpin.vercel.app/](https://rapiderp-orpin.vercel.app/) with any of the following accounts:
 
 | Role | Email Address | Password | Primary Features to Test |
 |---|---|---|---|
@@ -38,8 +38,8 @@ Log in at [https://sahil-erp-frontend.vercel.app](https://sahil-erp-frontend.ver
                                                                                      └─────────────────────────┘
 ```
 
-- **Frontend Layer**: Deployed on **Vercel** (`https://sahil-erp-frontend.vercel.app`), built with **React 19, JavaScript (ESNext), and Vite**. Features dynamic role-aware UI, in-memory auth state management, and real-time dashboard visualization.
-- **Backend Architecture**: Deployed on **Render** (`https://rapid-erp.onrender.com`), built with **Node.js, Express, and TypeScript**. Standardized controller layer, centralized error management, and server-side role authorization guards.
+- **Frontend Layer**: Deployed on **Vercel** (`https://rapiderp-orpin.vercel.app/`), built with **React 19, JavaScript (ESNext), and Vite**. Features dynamic role-aware UI, in-memory auth state management, and real-time dashboard visualization.
+- **Backend Architecture**: Deployed on **Render** (`https://rapid-erp-1.onrender.com`), built with **Node.js, Express, and TypeScript**. Standardized controller layer, centralized error management, and server-side role authorization guards.
 - **Database Layer**: Hosted on **Neon Cloud PostgreSQL** with transaction-safe connection pooling, automated schema migrations, and persistent data storage across deployments.
 
 ---
