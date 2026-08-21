@@ -1,0 +1,40 @@
+{
+  "name": "mini-erp-backend",
+  "version": "1.0.0",
+  "description": "Mini ERP & CRM Backend API - Auth & Invite System (TypeScript)",
+  "author": "sahil <sahilghevariya801@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sahilghevariya/Odoo-Cafe-POS.git"
+  },
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "predev": "npx kill-port 5001",
+    "dev": "npx kill-port 5001 && tsx watch src/server.ts",
+    "seed": "tsx src/db/seed.ts",
+    "test": "tsx src/tests/erp.test.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.8",
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
