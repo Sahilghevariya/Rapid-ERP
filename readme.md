@@ -91,9 +91,9 @@ To guarantee enterprise boundary security, public user registration is disabled.
 Create a `.env` file in the `backend/` directory:
 ```env
 PORT=5001
-DATABASE_URL=postgresql://your_db_user:your_db_password@your_db_host:5432/your_db_name?sslmode=require
-JWT_SECRET=your_jwt_access_secret_key_here
-JWT_REFRESH_SECRET=your_jwt_refresh_secret_key_here
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
 NODE_ENV=development
 ```
 
@@ -234,9 +234,9 @@ cp .env.example .env
 ```env
 PORT=5001
 NODE_ENV=development
-DATABASE_URL=postgresql://neondb_owner:npg_3UwOQ4tIAWVq@ep-delicate-moon-axgppjcp-pooler.c-4.us-east-2.aws.neon.tech/neondb?sslmode=require
-JWT_ACCESS_SECRET=2b24a3e8d61b6127e8bed92ef06f3c2ab87085aeae896a028e51e80b9991f31b
-JWT_REFRESH_SECRET=6b43fc13ed3eb123adbac4f372f25aba9c19e8f22173ce0566c3adb58224e039
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
 ```
 
 **Build & Run:**

@@ -1,11 +1,11 @@
 {
-  "name": "mini-erp-backend",
+  "name": "rapid-erp-backend",
   "version": "1.0.0",
-  "description": "Mini ERP & CRM Backend API - Auth & Invite System (TypeScript)",
+  "description": "Rapid ERP & CRM Backend API - Auth, Session, Inventory, Work Order, Transfer & Reservation System (TypeScript)",
   "author": "sahil <sahilghevariya801@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sahilghevariya/Odoo-Cafe-POS.git"
+    "url": "git+https://github.com/Sahilghevariya/Rapid-ERP.git"
   },
   "main": "dist/server.js",
   "type": "module",

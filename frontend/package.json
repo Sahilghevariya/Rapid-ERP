@@ -1,11 +1,11 @@
 {
-  "name": "frontend",
+  "name": "rapid-erp-frontend",
   "private": true,
   "version": "0.0.0",
   "author": "sahil <sahilghevariya801@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sahilghevariya/Odoo-Cafe-POS.git"
+    "url": "git+https://github.com/Sahilghevariya/Rapid-ERP.git"
   },
   "type": "module",
   "scripts": {

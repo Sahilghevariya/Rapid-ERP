@@ -15,12 +15,23 @@ export interface Config {
 
 const isProd = process.env.NODE_ENV === 'production';
 
+const jwtAccessSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+const jwtRefreshSecret = process.env.JWT_REFRESH_SECRET;
+
+if (!jwtAccessSecret) {
+  throw new Error('JWT_ACCESS_SECRET environment variable is missing.');
+}
+
+if (!jwtRefreshSecret) {
+  throw new Error('JWT_REFRESH_SECRET environment variable is missing.');
+}
+
 export const config: Config = {
   port: parseInt(process.env.PORT || '5001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   databaseUrl: process.env.DATABASE_URL || '',
-  jwtAccessSecret: process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'super-secret-access-key-mini-erp-2026',
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'super-secret-refresh-key-mini-erp-2026',
+  jwtAccessSecret,
+  jwtRefreshSecret,
   accessTokenExpiry: '15m',
   refreshTokenExpiryDays: 7,
   cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : (isProd || true),
